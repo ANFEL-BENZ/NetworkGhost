@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  --color-primary: #3969C7;
+  --color-danger: #D64545;
+  --color-success: #1C6D3A;
+  --color-ink: #181B23;
+  --color-muted: #6B7280;
+  --color-line: #E5E7EB;
+}
+
+body { margin: 0; background: #F8F9FA; color: var(--color-ink); }
+button:not(:disabled), select { cursor: pointer; }
