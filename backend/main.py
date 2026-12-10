@@ -1,12 +1,16 @@
 from fastapi import FastAPI , UploadFile , File , HTTPException
-import json , predict
+import json , predictt as predictt
 import pandas as pd 
+import preprocessing 
 from preprocessing import clean_data
 from pathlib import Path
 import uuid
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 import numpy as np
+import importlib
+
+importlib.reload(predictt)
 
 app = FastAPI(title="NetworkGhost API" , description="Network intrusion detection using ML")
 app.add_middleware(
@@ -35,7 +39,7 @@ async def make_prediction ( model_name : str , file : UploadFile = File(...)):
         raise HTTPException(status_code=400 , detail="please upload a CSV file")
     if model_name not in ["isolation_forest", "dbscan", "lof", "charm" , "fpgrowth" , "ocsvm"]:
         raise HTTPException( status_code=400, detail="unknown model. choose isolation_forest, dbscan, lof , charm , fpgrowth or ocsvm" )
-    if model_name == "charm" and predict.charm_bundle is None:
+    if model_name == "charm" and predictt.charm_bundle is None:
         raise HTTPException(status_code=503, detail="CHARM is not trained yet. Run the CHARM training notebook first.")
 
     original_filename = Path(file.filename).stem
@@ -72,20 +76,14 @@ async def make_prediction ( model_name : str , file : UploadFile = File(...)):
             for chunk in pd.read_csv( file.file, chunksize=batch_size):
                 total_rows += len(chunk)
                 required_features = (
-                    predict.lof_features if model_name == "lof"
-                    else predict.charm_features if model_name == "charm"
-                    else predict.fp_features if model_name == "fpgrowth"
-                    else predict.ocsvm_features if model_name =="ocsvm"
-                    else predict.features
+                    predictt.lof_features if model_name == "lof"
+                    else predictt.charm_features if model_name == "charm"
+                    else predictt.fp_features if model_name == "fpgrowth"
+                    else predictt.ocsvm_features if model_name =="ocsvm"
+                    else predictt.features
                 )
                 cleaned_data, cleaned_labels, report = clean_data( chunk, required_features)
                 
-                
-                print("IF features:", len(predict.features))
-                print("LOF features:", len(predict.lof_features))
-
-                print("Same features and order:",
-                    predict.features == predict.lof_features)
                 
                 
                 
@@ -108,19 +106,17 @@ async def make_prediction ( model_name : str , file : UploadFile = File(...)):
                     continue
                 
                 if model_name == "isolation_forest":
-                    results = predict.predict_iso_forest(cleaned_data)
-
+                    results = predictt.predict_iso_forest(cleaned_data)
                 elif model_name == "dbscan":
-                    results = predict.predict_dbscan(cleaned_data)
-
+                    results = predictt.predict_dbscan(cleaned_data)
                 elif model_name == "lof":
-                    results = predict.predict_lof(cleaned_data)
+                    results = predictt.predict_lof(cleaned_data)
                 elif model_name == "charm":
-                    results = predict.predict_charm(cleaned_data)
+                    results = predictt.predict_charm(cleaned_data)
                 elif model_name == "fpgrowth":
-                    results = predict.predict_fpgrowth(cleaned_data)
+                    results = predictt.predict_fpgrowth(cleaned_data)
                 elif model_name == "ocsvm":
-                    results = predict.predict_ocsvm(cleaned_data)
+                    results = predictt.predict_ocsvm(cleaned_data)
                 else : raise HTTPException(status_code=400 , detail="unknown model, choose isolation_forest or dbscan !!!" )
                 
                 if cleaned_labels is not None :

@@ -60,8 +60,8 @@ ocsvm_threshold = joblib.load(base_dir / "ocsvm_threshold.pkl")
 
 
 
-
 def predict_iso_forest(data) :
+    data = data.copy()
     #keep only the features used during training
     data = data[features].copy()
     #scale them dooo noooott scale them 

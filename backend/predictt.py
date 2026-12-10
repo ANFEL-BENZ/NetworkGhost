@@ -10,7 +10,6 @@ base_dir = Path(__file__).resolve().parent
 
 #loadibng for iso forest
 model = joblib.load(base_dir / "iso_forest.pkl")
-scaler = joblib.load(base_dir / "scaler.pkl")
 features = joblib.load(base_dir / "features.pkl")
 threshold = joblib.load(base_dir / "threshold.pkl")
 
@@ -60,8 +59,8 @@ ocsvm_threshold = joblib.load(base_dir / "ocsvm_threshold.pkl")
 
 
 
-
 def predict_iso_forest(data) :
+    data = data.copy()
     #keep only the features used during training
     data = data[features].copy()
     #scale them dooo noooott scale them 
